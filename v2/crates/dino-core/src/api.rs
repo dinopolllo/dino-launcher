@@ -123,6 +123,8 @@ pub struct InstanceSettings {
     pub jvm_args_from: Source,
     pub java_from: Source,
     pub window_from: Source,
+    /// Si este pack comparte controles y demás con los otros (su interruptor propio).
+    pub sync_options: bool,
     /// Nombre del jugador cuyo perfil se está editando; `None` si no hay cuenta (entonces
     /// se edita el pack mismo, como en 1.x).
     pub profile: Option<String>,
@@ -162,6 +164,8 @@ pub struct InstanceSettingsPatch {
     pub java: Option<JavaChoice>,
     #[serde(default)]
     pub window: Option<WindowPref>,
+    #[serde(default)]
+    pub sync_options: Option<bool>,
 }
 
 /// El perfil del jugador activo: sus preferencias del launcher, tal como las eligió y ya

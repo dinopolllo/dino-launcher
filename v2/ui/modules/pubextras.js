@@ -14,12 +14,7 @@
   var D = (window.Dino = window.Dino || {});
 
   var MAX_IMG = 2000000, MAX_SND = 400000;
-  var FRAMES = [["", "Sin marco"], ["glow", "Resplandor"], ["double", "Doble línea"], ["pixel", "Píxel"]];
   var KINDS = [["feature", "Novedades"], ["change", "Cambios"], ["fix", "Correcciones"], ["note", "Aviso"]];
-  var PRESETS = ["soft", "blip", "chime", "void"];
-  var SOUNDS = [["click", "Clic"], ["hover", "Pasar por encima"], ["done", "Instalación lista"], ["play", "Pulsar Jugar"]];
-  var COLORS = [["primary", "Principal"], ["accent", "Resalte"], ["deep", "Oscuro"], ["ink", "Fondo"],
-                ["surface", "Superficies"], ["border", "Bordes"], ["text", "Texto"]];
 
   var ui = {};                  /* referencias a los controles, por nombre */
   var sections = [];            /* filas de las notas: { kind, title, items } */
@@ -287,120 +282,19 @@
   }
 
   /* ------------------------------------------------------------ tema */
-  function colorRow(key, label){
-    var row = el("div", "pub-color");
-    var t = text("#rrggbb", 7);
-    var p = el("input"); p.type = "color"; p.value = "#73bf69"; p.className = "pub-swatch";
-    p.addEventListener("input", function(){ t.value = p.value; onChange(); });
-    t.addEventListener("input", function(){ if (/^#[0-9a-f]{6}$/i.test(t.value)) p.value = t.value; });
-    row.appendChild(el("span", "pub-color-k", label));
-    row.appendChild(t); row.appendChild(p);
-    ui["col_" + key] = t;
-    return row;
-  }
-  function soundRow(key, label){
-    var row = el("div", "pub-snd");
-    var sel = el("select");
-    var none = el("option", null, "Silencio"); none.value = ""; sel.appendChild(none);
-    PRESETS.forEach(function(p){ var o = el("option", null, "De fábrica: " + p); o.value = p; sel.appendChild(o); });
-    var custom = el("option", null, "Mi archivo o enlace"); custom.value = "_custom"; sel.appendChild(custom);
-    var m = media("Archivo", "audio/ogg,audio/mpeg,audio/wav", MAX_SND, "https://… o archivo");
-    m.hidden = true;
-    sel.addEventListener("change", function(){ m.hidden = sel.value !== "_custom"; onChange(); });
-    var test = btn("Probar", "link-min", function(){
-      var v = sel.value === "_custom" ? mediaValue(m) : sel.value;
-      if (v && D.sfx) D.sfx.preview(v.indexOf("data:") === 0 ? "" : v, 0.8);
-    });
-    var top = el("div", "pub-snd-top");
-    top.appendChild(el("span", "pub-color-k", label)); top.appendChild(sel); top.appendChild(test);
-    row.appendChild(top); row.appendChild(m);
-    ui["snd_" + key] = { sel: sel, media: m };
-    return row;
-  }
+  var themeEd = null;            /* Dino.themeEditor: el creador de temas */
   function buildTheme(){
-    var g = group("Tema del launcher", "colores, sonidos y adornos del pack");
-    ui.themeOn = toggle("Cambiar el aspecto con este pack", "el jugador puede apagarlo en su perfil", false);
-    g.body.appendChild(ui.themeOn);
-    g.body.appendChild(el("div", "pub-sub", "Colores (en blanco: los de Dino)"));
-    COLORS.forEach(function(c){ g.body.appendChild(colorRow(c[0], c[1])); });
-    g.body.appendChild(el("div", "pub-sub", "Sonidos (por omisión no suena nada)"));
-    SOUNDS.forEach(function(s){ g.body.appendChild(soundRow(s[0], s[1])); });
-    ui.sndVol = el("input"); ui.sndVol.type = "range"; ui.sndVol.min = "0"; ui.sndVol.max = "100"; ui.sndVol.value = "80";
-    ui.sndVol.addEventListener("input", function(){ onChange(); });
-    g.body.appendChild(field("Volumen del pack", ui.sndVol, "el jugador tiene su propio volumen por encima"));
-    g.body.appendChild(el("div", "pub-sub", "Adornos"));
-    ui.decBanner = media("Imagen de cabecera", "image/png,image/jpeg,image/webp", MAX_IMG, "https://… o archivo");
-    ui.decBadge = text("Servidor oficial", 28);
-    ui.decTagline = text("Una frase bajo el nombre", 90);
-    ui.decFrame = el("select");
-    FRAMES.forEach(function(f){ var o = el("option", null, f[1]); o.value = f[0]; ui.decFrame.appendChild(o); });
-    ui.decFrame.addEventListener("change", function(){ onChange(); });
-    g.body.appendChild(ui.decBanner);
-    g.body.appendChild(field("Etiqueta", ui.decBadge));
-    g.body.appendChild(field("Frase", ui.decTagline));
-    g.body.appendChild(field("Marco de la ficha", ui.decFrame));
-    ui.themePreview = btn("Probar el tema en el launcher", "btn", function(){
-      var t = readTheme(true);
-      if (!t || !D.theme) return;
-      D.theme.apply(t, "preview");
-      ui.themePreview.textContent = "Volver al tema normal";
-      ui.themePreview.onclick = function(){ endPreview(); };
+    var g = group("Tema del launcher", "colores, adornos y sonidos del pack");
+    themeEd = D.themeEditor.build({
+      el: el, field: field, text: text, toggle: toggle, isOn: isOn, setOn: setOn, btn: btn,
+      media: media, mediaValue: mediaValue, mediaSet: mediaSet, maxImg: MAX_IMG, maxSnd: MAX_SND,
+      onChange: function(){ onChange(); },
+      onEndPreview: function(){
+        if (typeof D.pubextras.afterPreview === "function") D.pubextras.afterPreview();
+      }
     });
-    g.body.appendChild(ui.themePreview);
+    g.body.appendChild(themeEd.el);
     return g;
-  }
-  function endPreview(){
-    if (D.theme) D.theme.clear();
-    if (ui.themePreview) {
-      ui.themePreview.textContent = "Probar el tema en el launcher";
-      ui.themePreview.onclick = null;
-    }
-    if (typeof D.pubextras.afterPreview === "function") D.pubextras.afterPreview();
-  }
-  function readTheme(forPreview){
-    if (!forPreview && !isOn(ui.themeOn)) return null;
-    var t = { enabled: true, colors: {}, sounds: {}, decor: {} };
-    var any = false;
-    COLORS.forEach(function(c){
-      var v = ui["col_" + c[0]].value.trim();
-      if (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(v)) { t.colors[c[0]] = v; any = true; }
-    });
-    SOUNDS.forEach(function(s){
-      var r = ui["snd_" + s[0]];
-      var v = r.sel.value === "_custom" ? mediaValue(r.media) : r.sel.value;
-      /* Para probar en vivo, un archivo del equipo (`data:`) no se puede usar todavía. */
-      if (v && !(forPreview && v.indexOf("data:") === 0)) { t.sounds[s[0]] = v; any = true; }
-    });
-    if (any && Object.keys(t.sounds).length) t.sounds.volume = Number(ui.sndVol.value) / 100;
-    var b = mediaValue(ui.decBanner);
-    if (b && !(forPreview && b.indexOf("data:") === 0)) { t.decor.banner = b; any = true; }
-    if (b && forPreview && b.indexOf("data:") === 0) { t.decor.banner = b; }
-    if (ui.decBadge.value.trim()) { t.decor.badge = ui.decBadge.value.trim(); any = true; }
-    if (ui.decTagline.value.trim()) { t.decor.tagline = ui.decTagline.value.trim(); any = true; }
-    if (ui.decFrame.value) { t.decor.frame = ui.decFrame.value; any = true; }
-    return any ? t : null;
-  }
-  function writeTheme(t){
-    t = t || {};
-    var c = t.colors || {}, s = t.sounds || {}, d = t.decor || {};
-    setOn(ui.themeOn, !!t.enabled);
-    COLORS.forEach(function(k){
-      ui["col_" + k[0]].value = c[k[0]] || "";
-      var sw = ui["col_" + k[0]].nextSibling;
-      if (sw && c[k[0]]) sw.value = c[k[0]];
-    });
-    SOUNDS.forEach(function(k){
-      var r = ui["snd_" + k[0]], v = s[k[0]] || "";
-      var preset = PRESETS.indexOf(v) >= 0;
-      r.sel.value = !v ? "" : preset ? v : "_custom";
-      mediaSet(r.media, preset ? "" : v);
-      r.media.hidden = r.sel.value !== "_custom";
-    });
-    ui.sndVol.value = String(Math.round((typeof s.volume === "number" ? s.volume : 0.8) * 100));
-    mediaSet(ui.decBanner, d.banner);
-    ui.decBadge.value = d.badge || "";
-    ui.decTagline.value = d.tagline || "";
-    ui.decFrame.value = d.frame || "";
   }
 
   D.pubextras = {
@@ -415,7 +309,7 @@
     },
     /* El objeto que espera `Borrador.extras`; `{}` si el pack no lleva nada. */
     read: function(){
-      var x = {}, p = readPresence(), n = readNotes(), t = readTheme(false);
+      var x = {}, p = readPresence(), n = readNotes(), t = themeEd.read(false);
       if (p) x.presence = p;
       if (n) x.notes = n;
       if (t) x.theme = t;
@@ -426,9 +320,9 @@
       pack = pack || {};
       writePresence(pack.presence);
       writeNotes(pack.notes);
-      writeTheme(pack.theme);
-      endPreview();
+      themeEd.write(pack.theme);
+      themeEd.endPreview();
     },
-    endPreview: endPreview
+    endPreview: function(){ if (themeEd) themeEd.endPreview(); }
   };
 })();

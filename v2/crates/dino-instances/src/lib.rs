@@ -358,6 +358,7 @@ impl Core {
             jvm_args_from: r.jvm_args_from,
             java_from: r.java_from,
             window_from: r.window_from,
+            sync_options: profile.as_ref().and_then(|p| p.instances.get(id)?.sync_options).unwrap_or(true),
             profile: active.map(|(_, n)| n),
             available_java: self.java_options(),
             machine_ram_mb: ram,
@@ -415,6 +416,9 @@ impl Core {
                     }
                     if let Some(x) = patch.window {
                         o.window = Some(x.sanitized());
+                    }
+                    if let Some(x) = patch.sync_options {
+                        o.sync_options = (!x).then_some(false);
                     }
                     if o.is_default() {
                         p.instances.remove(id);

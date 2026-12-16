@@ -9,6 +9,7 @@ pub mod java;
 pub mod launch;
 pub mod model;
 pub mod mrpack;
+pub mod options_sync;
 
 use std::path::{Path, PathBuf};
 

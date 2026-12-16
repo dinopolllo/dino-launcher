@@ -211,3 +211,10 @@ pasar: `msa_window::Concealer` pone a cada ventana nueva del motor opacidad 0, e
 herramienta (sin botón en la barra) y fuera de pantalla **antes** de que Qt la muestre; solo la de
 Microsoft se devuelve a la normalidad, ya centrada. Un solo intento a la vez: reintentar, cancelar
 (`account_microsoft_cancel`), pasar 10 minutos o salir de la app cierran el motor del intento.
+
+## Ajustes del juego compartidos
+
+`LauncherPrefs.sync_options` (perfil, por defecto activo) e `InstanceOverrides.sync_options`
+(`false` saca un pack). `instance_settings_get` devuelve `sync_options` y el parche lo acepta.
+Se aplica al lanzar (`dino_minecraft::options_sync`): almacén en `options/<uuid>.json` y copia
+base `.dino-sync.json` en cada instancia.

@@ -19,9 +19,10 @@
   var currentKey = null;
 
   function parse(hex){
-    var m = /^#([0-9a-f]{6})$/i.exec(hex || "");
+    var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex || "");
     if (!m) return null;
-    var n = parseInt(m[1], 16);
+    var h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
+    var n = parseInt(h, 16);
     return [n >> 16, (n >> 8) & 255, n & 255];
   }
   function mix(a, b, t){
@@ -56,18 +57,21 @@
       v["--green-deep"] = css(Dp);    v["--deep-rgb"] = csv(Dp);
       v["--dino-dark"] = css(mix(Dp, BLACK, 0.35));
       v["--green-hot"] = css(mix(P, Dp, 0.45));
+      /* El texto encima del color principal: oscuro o claro según se lea mejor. */
+      v["--on-primary"] = contrast(P, BASE_INK) >= contrast(P, WHITE) ? "#04170a" : "#ffffff";
     }
     if (I) {
       v["--ink"] = css(I); v["--ink-2"] = css(mix(I, WHITE, 0.03));
-      v["--window-tint"] = rgba(I, 0.30);
+      /* Sobre vidrio, con el 30 % del tema base el fondo del pack no se distingue. */
+      v["--window-tint"] = rgba(I, 0.62);
     }
     if (S) {
-      v["--glass-0"] = rgba(S, 0.030); v["--glass-1"] = rgba(S, 0.052);
-      v["--glass-2"] = rgba(S, 0.080); v["--glass-3"] = rgba(S, 0.115);
+      v["--glass-0"] = rgba(S, 0.055); v["--glass-1"] = rgba(S, 0.095);
+      v["--glass-2"] = rgba(S, 0.135); v["--glass-3"] = rgba(S, 0.180);
     }
     if (B) {
-      v["--hairline"] = rgba(B, 0.07); v["--hairline-strong"] = rgba(B, 0.115);
-      v["--specular"] = rgba(B, 0.18);
+      v["--hairline"] = rgba(B, 0.22); v["--hairline-strong"] = rgba(B, 0.34);
+      v["--specular"] = rgba(B, 0.40);
     }
     if (T && contrast(T, I || BASE_INK) >= 4.5) {
       v["--text"] = css(T);
@@ -75,6 +79,20 @@
       v["--text-faint"] = css(mix(T, I || BASE_INK, 0.65));
     }
     return v;
+  }
+
+  /* Una paleta entera a partir de un color. */
+  function hex(c){
+    return "#" + c.map(function(v){ return (v < 16 ? "0" : "") + v.toString(16); }).join("");
+  }
+  function palette(primary){
+    var P = parse(primary);
+    if (!P) return {};
+    return {
+      primary: hex(P), accent: hex(mix(P, WHITE, 0.3)), deep: hex(mix(P, BLACK, 0.6)),
+      ink: hex(mix(P, BLACK, 0.91)), surface: hex(mix(P, WHITE, 0.45)),
+      border: hex(mix(P, WHITE, 0.3)), text: hex(mix(P, WHITE, 0.9))
+    };
   }
 
   function clearVars(){
@@ -129,6 +147,6 @@
     apply: apply,
     clear: function(){ apply(null); },
     /* Los colores que el editor de publicación está probando, sin guardar nada. */
-    contrast: contrast, parse: parse
+    contrast: contrast, parse: parse, palette: palette, variables: variables
   };
 })();

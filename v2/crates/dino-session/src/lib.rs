@@ -139,6 +139,11 @@ pub fn launch(
         server: opts.server.as_deref(),
         extra_game_args: &window_args,
     };
+    // Controles, FOV, sensibilidad… del jugador. Si falla no se impide jugar.
+    let sync = profile::syncs_options(opts.profile.as_ref(), id);
+    if let Err(e) = dino_minecraft::options_sync::prepare(paths, &account.uuid, id, sync) {
+        tracing::warn!(instance = %id, error = %e, "no se pudieron compartir los ajustes del juego");
+    }
     let mut cmd = dino_minecraft::launch::command(paths, &inst, &spec).map_err(|e| err(ErrorCode::Internal, e))?;
     let logdir = paths.instance_dir(id).join("dino-logs");
     std::fs::create_dir_all(&logdir).map_err(|e| err(ErrorCode::DiskPermission, e))?;

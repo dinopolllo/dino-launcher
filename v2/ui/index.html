@@ -69,6 +69,7 @@
   --green:#73BF69;
   --green-hot:#4A9A44;
   --green-deep:#0B4623;
+  --on-primary:#04170A;
   --green-glow:rgba(var(--green-rgb),.50);
   /* Los mismos verdes como `r,g,b`, para poder darles alfa: el tema de un pack los cambia. */
   --green-rgb:115,191,105;
@@ -118,7 +119,7 @@ body{
     radial-gradient(46% 40% at 22% 24%, rgba(var(--green-rgb),.24), transparent 62%),
     radial-gradient(42% 44% at 80% 20%, rgba(var(--deep-rgb),.34), transparent 64%),
     radial-gradient(50% 46% at 70% 82%, rgba(var(--green-rgb),.14), transparent 62%),
-    radial-gradient(58% 52% at 28% 80%, rgba(12,58,40,.55), transparent 66%);
+    radial-gradient(58% 52% at 28% 80%, rgba(var(--deep-rgb),.55), transparent 66%);
   filter:blur(34px);
   animation:drift 42s ease-in-out infinite alternate;
 }
@@ -149,7 +150,7 @@ body{
     linear-gradient(155deg, rgba(255,255,255,.17), rgba(var(--green-rgb),.07) 48%, rgba(var(--green-rgb),.20));
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.55),
-    inset 0 0 0 1px rgba(153,217,132,.34),
+    inset 0 0 0 1px rgba(var(--green-rgb),.38),
     inset 0 calc(var(--s) * -.16) calc(var(--s) * .30) calc(var(--s) * -.18) rgba(var(--green-rgb),.65),
     0 0 calc(var(--s) * .42) calc(var(--s) * -.10) var(--green-glow),
     0 calc(var(--s) * .16) calc(var(--s) * .36) calc(var(--s) * -.20) rgba(0,0,0,.9);
@@ -383,7 +384,7 @@ html.win{--r-window:10px}
   box-shadow:inset 0 0 0 1px var(--hairline);
 }
 .packtile[data-state="selected"] .tile-badge{
-  color:#04170A;background:var(--green);box-shadow:none;font-weight:600;
+  color:var(--on-primary);background:var(--green);box-shadow:none;font-weight:600;
 }
 /* Solo descargada: existe en la lista pero no en el disco. Se dice con palabras en
    la chapa; bajarle la opacidad a la tarjeta entera la haría parecer desactivada. */
@@ -528,7 +529,7 @@ html.win{--r-window:10px}
 .switch b{width:15px;height:15px;border-radius:50%;background:#C3CEC6;display:block;
   transition:transform .2s cubic-bezier(.32,.72,0,1),background .2s ease}
 .switch[aria-checked="true"]{background:linear-gradient(160deg,var(--green),var(--green-deep))}
-.switch[aria-checked="true"] b{transform:translateX(15px);background:#04170A}
+.switch[aria-checked="true"] b{transform:translateX(15px);background:var(--on-primary)}
 .switch:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 
 /* ---------- stage ---------- */
@@ -624,7 +625,7 @@ h2{font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing
   padding:16px 30px;
   font-family:var(--font-display);font-weight:700;font-size:16px;
   white-space:nowrap;
-  color:#04170A;
+  color:var(--on-primary);
   background:linear-gradient(165deg,var(--dino-light),var(--green) 48%,var(--green-hot) 78%,var(--green-deep));
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.5),
@@ -1151,7 +1152,7 @@ input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:4p
 .btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .btn[disabled]{opacity:.5;cursor:default;transform:none}
 .btn.green{
-  color:#04170A;
+  color:var(--on-primary);
   background:linear-gradient(165deg,var(--dino-light),var(--green) 48%,var(--green-hot) 78%,var(--green-deep));
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.5),
@@ -1160,7 +1161,7 @@ input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:4p
     0 1px 4px rgba(0,0,0,.35);
 }
 .btn.green:hover{
-  color:#04170A;
+  color:var(--on-primary);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 28px -10px rgba(var(--green-rgb),.6),
              0 1px 4px rgba(0,0,0,.35);
 }
@@ -1462,6 +1463,46 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
 .pub-color-k{font-size:12px;color:var(--text-dim)}
 .pub-swatch{width:34px;height:28px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
 
+/* ---- Dino.themeEditor ---- */
+.te-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:18px;margin-top:8px;align-items:start}
+@media (max-width:900px){.te-cols{grid-template-columns:1fr}.te-side{order:-1}}
+.te-side{position:sticky;top:0;display:flex;flex-direction:column;gap:8px}
+.te-stage{padding:14px;border-radius:var(--r-card);color:var(--text);overflow:hidden;
+  background:radial-gradient(80% 70% at 20% 10%,rgba(var(--green-rgb),.22),transparent 65%),
+    radial-gradient(80% 70% at 85% 95%,rgba(var(--deep-rgb),.55),transparent 65%),var(--ink)}
+.te-card.hero{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px}
+.te-card>:not(.hero-deco){position:relative;z-index:1}
+.te-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.te-title{font-family:var(--font-display);font-weight:800;font-size:19px}
+.te-card .pack-tagline{margin:0}
+.te-meta{font-family:var(--font-mono);font-size:10px;color:var(--text-faint)}
+.te-play{pointer-events:none}
+.te-warn{font-size:11.5px;color:#FFD28A;line-height:1.45}
+.te-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.te-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:0;cursor:pointer;border-radius:99px;
+  font-family:var(--font-body);font-size:12px;color:var(--text);background:var(--glass-1);
+  box-shadow:inset 0 0 0 1px var(--hairline-strong)}
+.te-chip:hover{background:var(--glass-2)}
+.te-chip:focus-visible,.te-own:focus-within{outline:2px solid var(--green);outline-offset:2px}
+.te-chip::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--chip)}
+.te-plain::before{display:none}
+.te-chip[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--green);background:rgba(var(--green-rgb),.18)}
+.te-own{position:relative}
+.te-own::before{background:conic-gradient(#f66,#fd4,#6d6,#4cf,#a7f,#f66)}
+.te-own input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.te-fold{margin:6px 0}
+.te-fold summary{cursor:pointer;font-size:12.5px;color:var(--text-dim);padding:5px 0}
+
+/* ---- Dino.intro: tarjetas de presentación ---- */
+.intro-art{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;
+  background:rgba(var(--green-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--green-rgb),.38)}
+.intro-art svg{width:30px;height:30px;fill:none;stroke:var(--dino-light);stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+#introCard{min-height:232px}
+.intro-foot{display:flex;gap:10px;margin-top:20px}
+.intro-foot .btn.green{flex:1}
+#intro .ob-skip{margin-top:12px}
+
 /* ---- login: sin saltos ---- */
 .msa-estado{display:flex;align-items:center;gap:9px}
 .msa-estado .spin{flex:none}
@@ -1694,9 +1735,14 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
               <button class="btn" id="btnVerify">Verificar archivos</button>
             </div>
 
+            <div class="field-switch" style="margin-top:15px">
+              <div><div class="fs-t">Compartir ajustes del juego en este pack</div>
+                <div class="fs-s" id="instSyncHint">controles, FOV, sensibilidad y volúmenes</div></div>
+              <button class="switch" role="switch" aria-checked="true" aria-label="Compartir ajustes del juego en este pack" id="instSync"><b></b></button>
+            </div>
+
             <div class="note">
-              <b>Tus controles están a salvo.</b> Los keybinds y las opciones de video se copian
-              una sola vez al instalar. Después son tuyos — ninguna actualización los toca.
+              <b>Tus controles están a salvo.</b> Ninguna actualización del pack los pisa.
             </div>
           </div>
         </div>
@@ -1707,6 +1753,11 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
           <h2>Perfil de <span id="profName">—</span></h2>
           <p class="sub" id="profSub">Es solo tuyo: otro jugador de este equipo no lo hereda, y tú no pisas lo suyo.</p>
           <div class="profile-grid">
+            <div class="field-switch">
+              <div><div class="fs-t">Compartir ajustes entre packs</div>
+                <div class="fs-s">controles, FOV, sensibilidad y volúmenes te siguen</div></div>
+              <button class="switch" role="switch" aria-checked="true" aria-label="Compartir ajustes entre packs" id="profSync"><b></b></button>
+            </div>
             <div class="field-switch">
               <div><div class="fs-t">La cabeza sigue al cursor</div>
                 <div class="fs-s">como el muñeco del inventario de Minecraft</div></div>
@@ -1744,6 +1795,7 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
           </div>
           <div class="skin-actions" style="margin-top:15px">
             <button class="btn" id="profReset">Restablecer mi perfil</button>
+            <button class="btn" id="introAgain">Ver cómo funciona</button>
           </div>
         </div>
       </section>
@@ -2071,6 +2123,24 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
     </div>
   </div>
 
+  <!-- ===== presentación (Dino.intro) ===== -->
+  <div class="onboard" id="intro" hidden>
+    <div class="ob-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="ob-dots" id="introDots"></div>
+      <div class="ob-step on" id="introCard" aria-live="polite">
+        <span class="intro-art"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="introIcon" d=""/></svg></span>
+        <div class="invite-eyebrow" id="introEyebrow"></div>
+        <h2 class="ob-title" id="introTitle"></h2>
+        <p class="ob-body" id="introBody"></p>
+      </div>
+      <div class="intro-foot">
+        <button type="button" class="btn" id="introBack">Atrás</button>
+        <button type="button" class="btn green" id="introNext">Siguiente</button>
+      </div>
+      <button type="button" class="ob-skip" id="introSkip">Saltar</button>
+    </div>
+  </div>
+
   <!-- Setup real de primera vez. Comparte los estilos del de invitación, pero este
        sí habla con el backend: es lo que sustituye a abrir el motor a secas. -->
   <div class="onboard" id="setup" hidden>
@@ -2165,6 +2235,8 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
 <script src="modules/perf.js"></script>
 <script src="modules/sfx.js"></script>
 <script src="modules/theme.js"></script>
+<script src="modules/themeeditor.js"></script>
+<script src="modules/intro.js"></script>
 <script src="modules/head.js"></script>
 <script src="modules/notes.js"></script>
 <script src="modules/pubextras.js"></script>
@@ -2465,7 +2537,7 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
      `Dino.perf` las para cuando hace falta (ventana sin foco, abrir el juego, partida). */
   var Dino = window.Dino;
   var PROFILE = null;      /* `profile_get`: lo que eligió el jugador activo */
-  var FABRICA = { head_tracking: true, ui_sounds: true, ui_volume: 0.6, pack_themes: true, discord_presence: true };
+  var FABRICA = { head_tracking: true, ui_sounds: true, ui_volume: 0.6, pack_themes: true, discord_presence: true, sync_options: true };
 
   function prefs(){ return (PROFILE && PROFILE.prefs) || FABRICA; }
 
@@ -2900,6 +2972,7 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
       if (s.memory_from === "profile") propios.push("memoria");
       if (s.java_from === "profile") propios.push("Java");
       if (s.jvm_args_from === "profile") propios.push("argumentos");
+      if (s.sync_options !== undefined) setSw($("instSync"), s.sync_options);
       if (s.window_from === "profile") propios.push("ventana");
       var pf = $("setProfile");
       pf.hidden = !s.profile;
@@ -2995,6 +3068,14 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
 
   /* ---- perfil del jugador: las preferencias del launcher ---- */
   function setSw(b, on){ b.setAttribute("aria-checked", on ? "true" : "false"); }
+  /* El interruptor de este pack no pinta nada si el general está apagado. */
+  function syncHint(){
+    var off = !prefs().sync_options;
+    $("instSync").disabled = off || !(PROFILE && PROFILE.uuid);
+    $("instSyncHint").textContent = off
+      ? "apagado para todos tus packs en tu perfil"
+      : "controles, FOV, sensibilidad y volúmenes";
+  }
   function renderPerfil(){
     var pn = $("profilePanel");
     if (!pn) return;
@@ -3005,6 +3086,8 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
     $("profSub").textContent = sinCuenta
       ? "Elige o crea una cuenta para guardar tu perfil."
       : "Es solo tuyo: otro jugador de este equipo no lo hereda, y tú no pisas lo suyo.";
+    setSw($("profSync"), pr.sync_options);
+    syncHint();
     setSw($("profHead"), pr.head_tracking);
     setSw($("profTheme"), pr.pack_themes);
     setSw($("profSounds"), pr.ui_sounds);
@@ -3024,7 +3107,7 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
     return call("profile_set", { launcher: launcher, window: w }).then(aplicarPerfil)
       .catch(function(e){ showError("No pude guardar tu perfil.", e); renderPerfil(); });
   }
-  [["profHead", "head_tracking"], ["profTheme", "pack_themes"],
+  [["profSync", "sync_options"], ["profHead", "head_tracking"], ["profTheme", "pack_themes"],
    ["profSounds", "ui_sounds"], ["profDiscord", "discord_presence"]].forEach(function(par){
     $(par[0]).addEventListener("click", function(){
       var on = this.getAttribute("aria-checked") !== "true";
@@ -3032,6 +3115,12 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
       guardarPerfil(function(l){ l[par[1]] = on; });
     });
   });
+  $("instSync").addEventListener("click", function(){
+    var on = this.getAttribute("aria-checked") !== "true";
+    setSw(this, on);
+    guardarAjustes({ sync_options: on }).catch(function(e){ showError("No pude guardar el ajuste.", e); });
+  });
+  $("introAgain").addEventListener("click", function(){ Dino.intro.show(); });
   $("profVol").addEventListener("input", function(){
     this.style.setProperty("--fill", this.value + "%");
     Dino.sfx.configure({ volume: Number(this.value) / 100 });   /* se oye mientras se arrastra */
@@ -3779,11 +3868,15 @@ html[data-quiet="game"] *,html[data-quiet="game"] *::before,html[data-quiet="gam
      setup tapando la invitación. */
   call("invite_pending").then(function(codigo){
     if (codigo) { dlog("invitación al arrancar: " + codigo); abrirInvitacion(codigo); return; }
-    return call("accounts_list").then(function(accs){
-      var hay = (accs || []).some(function(a){ return a.active; });
-      dlog("setup: cuenta " + (hay ? "activa" : "ninguna"));
-      if (!hay) spAbrir();
-    });
+    var cuenta = function(){
+      return call("accounts_list").then(function(accs){
+        var hay = (accs || []).some(function(a){ return a.active; });
+        dlog("setup: cuenta " + (hay ? "activa" : "ninguna"));
+        if (!hay) spAbrir();
+      });
+    };
+    if (Dino.intro.seen()) return cuenta();
+    Dino.intro.show(function(){ cuenta().catch(function(e){ dlog("setup: " + detalleDe(e)); }); });
   }).catch(function(e){ dlog("setup: fallo al consultar la cuenta: " + detalleDe(e)); });
 
   /* ================= publicar modpacks (solo admin) =================

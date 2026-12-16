@@ -90,6 +90,9 @@ pub struct LauncherPrefs {
     /// Contar en Discord a qué se juega.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub discord_presence: Option<bool>,
+    /// Compartir controles, FOV, sensibilidad… entre packs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sync_options: Option<bool>,
 }
 
 impl LauncherPrefs {
@@ -104,6 +107,7 @@ impl LauncherPrefs {
             ui_volume: self.ui_volume.filter(|v| v.is_finite()).map_or(0.6, |v| v.clamp(0.0, 1.0)),
             pack_themes: self.pack_themes.unwrap_or(true),
             discord_presence: self.discord_presence.unwrap_or(true),
+            sync_options: self.sync_options.unwrap_or(true),
         }
     }
 }
@@ -116,6 +120,7 @@ pub struct ResolvedPrefs {
     pub ui_volume: f32,
     pub pack_themes: bool,
     pub discord_presence: bool,
+    pub sync_options: bool,
 }
 
 impl Default for ResolvedPrefs {
@@ -134,6 +139,9 @@ pub struct InstanceOverrides {
     pub java: Option<JavaChoice>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub window: Option<WindowPref>,
+    /// `Some(false)`: este pack va por libre y no comparte ajustes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sync_options: Option<bool>,
 }
 
 impl InstanceOverrides {
@@ -212,6 +220,14 @@ fn pick<T>(own: Option<T>, base: T) -> (T, Source) {
         Some(v) => (v, Source::Profile),
         None => (base, Source::Pack),
     }
+}
+
+/// ¿Comparte este pack los ajustes del juego? El interruptor general apagado manda.
+pub fn syncs_options(profile: Option<&Profile>, instance_id: &str) -> bool {
+    profile.is_none_or(|p| {
+        p.launcher.resolved().sync_options
+            && p.instances.get(instance_id).and_then(|o| o.sync_options).unwrap_or(true)
+    })
 }
 
 /// Aplica el orden de resolución de este módulo.
