@@ -225,8 +225,7 @@ fn pick<T>(own: Option<T>, base: T) -> (T, Source) {
 /// ¿Comparte este pack los ajustes del juego? El interruptor general apagado manda.
 pub fn syncs_options(profile: Option<&Profile>, instance_id: &str) -> bool {
     profile.is_none_or(|p| {
-        p.launcher.resolved().sync_options
-            && p.instances.get(instance_id).and_then(|o| o.sync_options).unwrap_or(true)
+        p.launcher.resolved().sync_options && p.instances.get(instance_id).and_then(|o| o.sync_options).unwrap_or(true)
     })
 }
 
